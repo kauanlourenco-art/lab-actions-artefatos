@@ -1,0 +1,42 @@
+name: Pipeline Inteligente
+
+on:
+  workflow_dispatch: 
+  schedule:
+    - cron: '0 2 * * *' 
+  push:
+    branches:
+      - 'feature/**' 
+    paths:
+      - 'src/**' 
+      - '!src/docs/**' 
+
+jobs:
+  job_gerador: 
+    runs-on: ubuntu-latest 
+    steps:
+      - name: Simular a construção do projeto
+        run: |
+          mkdir saida_build
+          echo "Este é o primeiro relatório" > saida_build/relatorio1.txt
+          echo "Este é o segundo relatório" > saida_build/relatorio2.txt
+
+      - name: Fazer upload de artefatos oficiais
+        uses: actions/upload-artifact@v4 
+        with:
+          name: meus-relatorios-oficiais 
+          path: saida_build/ 
+
+  job_auditoria: 
+    needs: job_gerador 
+    runs-on: ubuntu-latest 
+    steps:
+      - name: Fazer download de artefatos
+        uses: actions/download-artifact@v4 
+        with:
+          name: meus-relatorios-oficiais 
+
+      - name: Provar sobrevivência dos arquivos
+        run: |
+          ls -R
+          cat relatorio1.txt
